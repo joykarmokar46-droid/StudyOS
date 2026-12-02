@@ -1,0 +1,1264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS - Exam Planner</title>
+
+<style>
+:root {
+  --bg:#f4f6fb;
+  --white:#fff;
+  --ink:#172033;
+  --muted:#748099;
+  --line:#e7ebf3;
+  --brand:#5b63e6;
+  --green:#159b72;
+  --red:#dc4c64;
+  --amber:#d58b22;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:Segoe UI,Arial,sans-serif;
+}
+.app{
+  display:grid;
+  grid-template-columns:230px 1fr;
+  min-height:100vh;
+}
+.sidebar{
+  background:#151a35;
+  color:white;
+  padding:25px 18px;
+}
+.brand{
+  font-size:25px;
+  font-weight:800;
+  margin-bottom:5px;
+}
+.brand span{color:#9da3ff}
+.sub{
+  font-size:11px;
+  color:#aab0c7;
+  margin-bottom:30px;
+}
+.nav button{
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#c8cce0;
+  text-align:left;
+  padding:13px;
+  border-radius:9px;
+  margin-bottom:7px;
+  cursor:pointer;
+}
+.nav button.active,
+.nav button:hover{
+  background:#2b3158;
+  color:white;
+}
+main{
+  padding:30px;
+  max-width:1450px;
+  width:100%;
+  margin:auto;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:25px;
+  gap:15px;
+}
+h1{font-size:27px;margin:4px 0}
+h2{font-size:18px;margin:0}
+.muted{color:var(--muted);font-size:12px}
+.date-pill,.panel,.stat{
+  background:white;
+  border:1px solid var(--line);
+  border-radius:14px;
+}
+.date-pill{
+  padding:10px 14px;
+  font-weight:600;
+}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:15px;
+  margin-bottom:20px;
+}
+.stat{padding:18px}
+.stat-label{font-size:13px;color:var(--muted)}
+.stat-value{font-size:29px;font-weight:800;margin-top:5px}
+.layout{
+  display:grid;
+  grid-template-columns:1.4fr .9fr;
+  gap:18px;
+}
+.panel{padding:20px;margin-bottom:18px}
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-bottom:15px;
+}
+.task-list{display:grid;gap:9px}
+.task{
+  display:grid;
+  grid-template-columns:100px 1fr auto;
+  gap:10px;
+  align-items:center;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:11px;
+}
+.task-time{
+  font-size:13px;
+  font-weight:750;
+  color:var(--brand);
+}
+.task-name{font-weight:650}
+.task-meta{font-size:11px;color:var(--muted)}
+.task-status{
+  display:flex;
+  align-items:center;
+  gap:9px;
+}
+.status{
+  font-size:11px;
+  font-weight:700;
+  padding:5px 8px;
+  border-radius:20px;
+  white-space:nowrap;
+}
+.pending{background:#f0f2f8;color:#707b93}
+.done{background:#e5f7f0;color:#13835f}
+.missed{background:#ffedf0;color:#c53b53}
+.upcoming{background:#fff4df;color:#a56b11}
+input[type=checkbox]{
+  width:18px;
+  height:18px;
+  accent-color:var(--brand);
+  cursor:pointer;
+}
+.btn{
+  border:1px solid var(--line);
+  background:white;
+  border-radius:8px;
+  padding:8px 12px;
+  font-weight:650;
+  cursor:pointer;
+}
+.primary{
+  background:var(--brand);
+  color:white;
+  border-color:var(--brand);
+}
+.view{display:none}
+.view.active{display:block}
+.date-input{
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px;
+}
+.progress-track{
+  height:9px;
+  background:#edf0f6;
+  border-radius:20px;
+  overflow:hidden;
+  margin-top:10px;
+}
+.progress-fill{
+  height:100%;
+  background:var(--brand);
+  width:0;
+}
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,1fr);
+  gap:6px;
+}
+.weekday{
+  text-align:center;
+  font-size:11px;
+  color:var(--muted);
+  padding:5px;
+}
+.day{
+  min-height:48px;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:8px;
+  text-align:left;
+  padding:7px;
+  cursor:pointer;
+}
+.day.today{
+  border:2px solid var(--brand);
+  background:#f0f1ff;
+}
+.day.selected{
+  background:#e9eaff;
+  border-color:var(--brand);
+}
+.day.has-event:after{
+  content:"•";
+  color:var(--amber);
+  float:right;
+}
+.event{
+  background:#f7f8fc;
+  border-radius:9px;
+  padding:10px;
+  margin-bottom:8px;
+  font-size:12px;
+}
+.event strong{display:block}
+.event small{color:var(--muted)}
+.add-event{
+  display:grid;
+  gap:9px;
+  margin-top:12px;
+}
+.add-event input,
+.add-event textarea{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:10px;
+  font:inherit;
+}
+.add-event textarea{min-height:65px}
+.empty{
+  color:var(--muted);
+  font-size:12px;
+  padding:10px;
+}
+.toast{
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  background:#202747;
+  color:white;
+  padding:12px 16px;
+  border-radius:9px;
+  display:none;
+  z-index:10;
+}
+@media(max-width:900px){
+  .app{grid-template-columns:1fr}
+  .nav{display:flex;flex-wrap:wrap}
+  .nav button{width:auto}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .layout{grid-template-columns:1fr}
+  main{padding:16px}
+}
+@media(max-width:550px){
+  header{align-items:flex-start;flex-direction:column}
+  .task{grid-template-columns:75px 1fr}
+  .task-status{grid-column:2}
+  .panel{padding:14px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="brand">Study<span>OS</span></div>
+  <div class="sub">PERSONAL EXAM PLANNER</div>
+
+  <nav class="nav">
+    <button class="active" data-view="dashboard">▦ Dashboard</button>
+    <button data-view="routine">✓ Daily Routine</button>
+    <button data-view="calendar">▣ Calendar & Priorities</button>
+  </nav>
+</aside>
+
+<main>
+
+<header>
+  <div>
+    <div class="muted">PERSONAL STUDY WORKSPACE</div>
+    <h1 id="pageTitle">Dashboard</h1>
+  </div>
+  <div class="date-pill" id="todayLabel"></div>
+</header>
+
+<!-- DASHBOARD -->
+<section class="view active" id="dashboard">
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">Completed this month</div>
+      <div class="stat-value" id="completedCount">0</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Missed this month</div>
+      <div class="stat-value" id="missedCount">0</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Remaining today</div>
+      <div class="stat-value" id="remainingCount">0</div>
+    </div>
+
+    <div class="stat">
+      <div class="stat-label">Monthly completion</div>
+      <div class="stat-value" id="completionRate">0%</div>
+    </div>
+  </div>
+
+  <div class="layout">
+
+    <div>
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h2>Today's Routine</h2>
+            <div class="muted">Your tasks for today</div>
+          </div>
+          <button class="btn" onclick="showView('routine')">
+            Open Routine →
+          </button>
+        </div>
+
+        <div id="dashboardTasks" class="task-list"></div>
+      </div>
+
+      <div class="panel">
+        <h2>Monthly Progress</h2>
+        <div class="muted" id="progressCaption"></div>
+
+        <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:13px">
+          <strong>Completion Rate</strong>
+          <strong id="progressText">0%</strong>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Upcoming Priorities</h2>
+          <div class="muted">Your saved events</div>
+        </div>
+        <button class="btn" onclick="showView('calendar')">
+          Calendar →
+        </button>
+      </div>
+
+      <div id="upcomingEvents"></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- DAILY ROUTINE -->
+<section class="view" id="routine">
+
+  <div class="panel">
+
+    <div class="panel-head">
+      <div>
+        <h2>Daily Routine Tracker</h2>
+        <div class="muted">
+          Complete each task during its scheduled time period.
+        </div>
+      </div>
+
+      <input class="date-input" type="date" id="routineDate">
+    </div>
+
+    <div id="routineList" class="task-list"></div>
+
+  </div>
+</section>
+
+<!-- CALENDAR -->
+<section class="view" id="calendar">
+
+  <div class="layout">
+
+    <div class="panel">
+
+      <div class="panel-head">
+        <h2>Calendar</h2>
+
+        <div>
+          <button class="btn" id="prevMonth">‹</button>
+          <strong id="monthLabel"></strong>
+          <button class="btn" id="nextMonth">›</button>
+        </div>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+    </div>
+
+    <div class="panel">
+
+      <h2 id="eventDateTitle">Selected Date</h2>
+      <div class="muted">Add an exam, deadline or priority</div>
+
+      <div id="selectedEvents"></div>
+
+      <div class="add-event">
+        <input id="eventTitle" placeholder="Priority or event title">
+        <textarea id="eventNote" placeholder="Notes (optional)"></textarea>
+        <button class="btn primary" id="addEvent">
+          + Add Priority
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+</main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+
+// ======================================
+// 1. DAILY SCHEDULE
+// ======================================
+
+const schedule = [
+
+  ["08:00 AM","09:30 AM","Wake up & get ready"],
+
+  ["09:30 AM","02:30 PM","School"],
+
+  ["02:30 PM","03:30 PM","Lunch / rest"],
+
+  ["03:30 PM","04:20 PM","Study Session 1"],
+
+  ["04:20 PM","04:25 PM","5-minute break"],
+
+  ["04:25 PM","05:15 PM","Study Session 2"],
+
+  ["05:15 PM","05:20 PM","5-minute break"],
+
+  ["05:20 PM","06:00 PM","Study Session 3"],
+
+  ["06:00 PM","07:20 PM","Rest / dinner"],
+
+  ["07:20 PM","08:10 PM","Study Session 4"],
+
+  ["08:10 PM","08:15 PM","5-minute break"],
+
+  ["08:15 PM","09:05 PM","Study Session 5"],
+
+  ["09:05 PM","09:10 PM","5-minute break"],
+
+  ["09:10 PM","10:00 PM","Study Session 6"],
+
+  ["10:00 PM","10:05 PM","5-minute break"],
+
+  ["10:05 PM","10:55 PM","Study Session 7"],
+
+  ["10:55 PM","11:00 PM","5-minute break"],
+
+  ["11:00 PM","11:30 PM","Final revision"]
+
+];
+
+
+// ======================================
+// 2. BASIC FUNCTIONS AND SAVED DATA
+// ======================================
+
+const $ = id => document.getElementById(id);
+
+const pad = n => String(n).padStart(2,"0");
+
+function todayISO(){
+  const d = new Date();
+
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+}
+
+function load(key,fallback){
+  try{
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  }catch{
+    return fallback;
+  }
+}
+
+// New record key prevents old 10-minute missed statuses
+// from incorrectly carrying over into this improved version.
+let records = load("studyos_records_v2",{});
+
+// Calendar events remain saved.
+let events = load("studyos_events",{});
+
+let selectedDate = todayISO();
+
+let calendarMonth = new Date(
+  new Date().getFullYear(),
+  new Date().getMonth(),
+  1
+);
+
+let lastDate = todayISO();
+
+function save(){
+  localStorage.setItem(
+    "studyos_records_v2",
+    JSON.stringify(records)
+  );
+
+  localStorage.setItem(
+    "studyos_events",
+    JSON.stringify(events)
+  );
+}
+
+
+// ======================================
+// 3. CONVERT SCHEDULE TIMES
+// ======================================
+
+function convertTime(date,time){
+
+  const [clock,ampm] = time.split(" ");
+
+  let [h,m] = clock.split(":").map(Number);
+
+  h = (h % 12) + (ampm === "PM" ? 12 : 0);
+
+  return new Date(
+    `${date}T${pad(h)}:${pad(m)}:00`
+  );
+}
+
+
+// ======================================
+// 4. TASK STATUS
+// ======================================
+
+function taskStatus(date,index){
+
+  const key = date + "_" + index;
+
+  // Already completed or missed?
+  if(records[key]?.status){
+    return records[key].status;
+  }
+
+  const start = convertTime(date,schedule[index][0]);
+  const end = convertTime(date,schedule[index][1]);
+
+  const now = new Date();
+
+  // Before the task starts.
+  if(now < start){
+    return "upcoming";
+  }
+
+  // After the scheduled activity ends.
+  if(now >= end){
+
+    records[key] = {
+      status:"missed",
+      at:new Date().toISOString()
+    };
+
+    save();
+
+    return "missed";
+  }
+
+  // Between start and end: task can be completed.
+  return "pending";
+}
+
+
+// ======================================
+// 5. SUBMIT TASK
+// ======================================
+
+function submitTask(date,index,checked){
+
+  const key = date + "_" + index;
+
+  // Do not allow changing a completed or missed task.
+  if(records[key]?.status){
+    renderAll();
+    return;
+  }
+
+  if(!checked){
+    return;
+  }
+
+  const start = convertTime(date,schedule[index][0]);
+  const end = convertTime(date,schedule[index][1]);
+
+  const now = new Date();
+
+  // Cannot complete before the task starts.
+  if(now < start){
+    showToast("This task has not started yet.");
+    renderAll();
+    return;
+  }
+
+  // Cannot complete after its scheduled ending time.
+  if(now >= end){
+
+    records[key] = {
+      status:"missed",
+      at:new Date().toISOString()
+    };
+
+    save();
+
+    showToast("This task's scheduled time has ended.");
+
+    renderAll();
+
+    return;
+  }
+
+  // Complete the task.
+  records[key] = {
+    status:"done",
+    at:new Date().toISOString()
+  };
+
+  save();
+
+  showToast("Task completed successfully!");
+
+  renderAll();
+}
+
+
+// ======================================
+// 6. STATUS BADGES
+// ======================================
+
+function badge(status){
+
+  if(status === "done"){
+    return '<span class="status done">✓ Completed</span>';
+  }
+
+  if(status === "missed"){
+    return '<span class="status missed">❌ Missed</span>';
+  }
+
+  if(status === "upcoming"){
+    return '<span class="status upcoming">Upcoming</span>';
+  }
+
+  return '<span class="status pending">In progress</span>';
+}
+
+
+// ======================================
+// 7. CREATE TASK HTML
+// ======================================
+
+function taskHTML(date,index,compact=false){
+
+  const [startTime,endTime,name] = schedule[index];
+
+  const status = taskStatus(date,index);
+
+  const start = convertTime(date,startTime);
+  const end = convertTime(date,endTime);
+
+  const checkboxDisabled = status !== "pending";
+
+  const timeLabel =
+    startTime + " – " + endTime;
+
+  return `
+
+    <div class="task">
+
+      <div class="task-time">
+        ${timeLabel}
+      </div>
+
+      <div>
+
+        <div class="task-name">
+          ${name}
+        </div>
+
+        <div class="task-meta">
+          ${status==="pending"
+            ? "Available now — complete before "+endTime
+            : status==="upcoming"
+              ? "Starts at "+startTime
+              : status==="done"
+                ? "Submitted successfully"
+                : "Scheduled time has ended"
+          }
+        </div>
+
+      </div>
+
+      <div class="task-status">
+
+        ${badge(status)}
+
+        ${compact ? "" : `
+
+          <input
+            type="checkbox"
+            aria-label="Complete ${name}"
+            ${status==="done"?"checked":""}
+            ${checkboxDisabled?"disabled":""}
+            onchange="submitTask('${date}',${index},this.checked)"
+          >
+
+        `}
+
+      </div>
+
+    </div>
+
+  `;
+}
+
+
+// ======================================
+// 8. RENDER DAILY ROUTINE
+// ======================================
+
+function renderRoutine(){
+
+  const date = $("routineDate").value || todayISO();
+
+  $("routineList").innerHTML = schedule
+    .map((_,index)=>taskHTML(date,index))
+    .join("");
+}
+
+
+// ======================================
+// 9. SAFE HTML TEXT
+// ======================================
+
+function escapeHTML(value){
+
+  return String(value).replace(/[&<>"']/g,char=>({
+
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+
+  }[char]));
+
+}
+
+
+// ======================================
+// 10. DASHBOARD
+// ======================================
+
+function renderDashboard(){
+
+  const today = todayISO();
+
+  const month = today.slice(0,7);
+
+  const year = new Date().getFullYear();
+
+  const days = new Date(
+    year,
+    new Date().getMonth()+1,
+    0
+  ).getDate();
+
+  let done = 0;
+  let missed = 0;
+  let remaining = 0;
+
+  const total = days * schedule.length;
+
+  for(let d=1;d<=days;d++){
+
+    for(let i=0;i<schedule.length;i++){
+
+      const date = `${month}-${pad(d)}`;
+
+      const status = taskStatus(date,i);
+
+      if(status === "done"){
+        done++;
+      }
+
+      else if(status === "missed"){
+        missed++;
+      }
+
+      if(
+        d === Number(today.slice(8,10)) &&
+        (status === "pending" || status === "upcoming")
+      ){
+        remaining++;
+      }
+
+    }
+  }
+
+  const rate = Math.round((done/total)*100);
+
+  $("completedCount").textContent = done;
+
+  $("missedCount").textContent = missed;
+
+  $("remainingCount").textContent = remaining;
+
+  $("completionRate").textContent = rate+"%";
+
+  $("progressText").textContent = rate+"%";
+
+  $("progressFill").style.width = rate+"%";
+
+  $("progressCaption").textContent =
+    new Date().toLocaleDateString(
+      [],
+      {month:"long",year:"numeric"}
+    );
+
+  $("dashboardTasks").innerHTML = schedule
+    .map((_,i)=>taskHTML(today,i,true))
+    .join("");
+
+
+  // Upcoming calendar events.
+
+  const upcoming = Object.entries(events)
+
+    .flatMap(([date,list])=>
+      list.map(event=>({...event,date}))
+    )
+
+    .filter(event=>event.date>=today)
+
+    .sort((a,b)=>a.date.localeCompare(b.date))
+
+    .slice(0,5);
+
+
+  $("upcomingEvents").innerHTML = upcoming.length
+
+    ? upcoming.map(event=>`
+
+      <div class="event">
+
+        <strong>${escapeHTML(event.title)}</strong>
+
+        <small>
+          ${event.date}
+          ${event.note ? " · "+escapeHTML(event.note) : ""}
+        </small>
+
+      </div>
+
+    `).join("")
+
+    : '<div class="empty">No upcoming priorities yet.</div>';
+
+}
+
+
+// ======================================
+// 11. CALENDAR
+// ======================================
+
+function renderCalendar(){
+
+  const year = calendarMonth.getFullYear();
+
+  const month = calendarMonth.getMonth();
+
+  const first = new Date(year,month,1);
+
+  const startDay = first.getDay();
+
+  const totalDays = new Date(
+    year,
+    month+1,
+    0
+  ).getDate();
+
+  $("monthLabel").textContent =
+    first.toLocaleDateString(
+      [],
+      {month:"short",year:"numeric"}
+    );
+
+  const weekdays = [
+    "Sun","Mon","Tue","Wed","Thu","Fri","Sat"
+  ];
+
+  let html = weekdays
+    .map(day=>`<div class="weekday">${day}</div>`)
+    .join("");
+
+  for(let i=0;i<startDay;i++){
+    html += "<div></div>";
+  }
+
+  for(let d=1;d<=totalDays;d++){
+
+    const date =
+      `${year}-${pad(month+1)}-${pad(d)}`;
+
+    let classes = "day";
+
+    if(date===todayISO()){
+      classes += " today";
+    }
+
+    if(date===selectedDate){
+      classes += " selected";
+    }
+
+    if(events[date]?.length){
+      classes += " has-event";
+    }
+
+    html += `
+
+      <button
+        class="${classes}"
+        onclick="selectDate('${date}')"
+      >
+        ${d}
+      </button>
+
+    `;
+  }
+
+  $("calendarGrid").innerHTML = html;
+
+  renderSelectedEvents();
+
+}
+
+
+function selectDate(date){
+
+  selectedDate = date;
+
+  renderCalendar();
+
+}
+
+
+function renderSelectedEvents(){
+
+  $("eventDateTitle").textContent =
+    new Date(selectedDate+"T12:00:00")
+    .toLocaleDateString(
+      [],
+      {
+        weekday:"short",
+        month:"short",
+        day:"numeric",
+        year:"numeric"
+      }
+    );
+
+  const list = events[selectedDate] || [];
+
+  $("selectedEvents").innerHTML = list.length
+
+    ? list.map((event,index)=>`
+
+      <div class="event">
+
+        <strong>${escapeHTML(event.title)}</strong>
+
+        ${event.note
+          ? `<small>${escapeHTML(event.note)}</small>`
+          : ""
+        }
+
+        <div style="text-align:right;margin-top:8px">
+
+          <button
+            class="btn"
+            onclick="deleteEvent(${index})"
+          >
+            Delete
+          </button>
+
+        </div>
+
+      </div>
+
+    `).join("")
+
+    : '<div class="empty">No priorities saved for this date.</div>';
+
+}
+
+
+// ======================================
+// 12. ADD AND DELETE EVENTS
+// ======================================
+
+$("addEvent").addEventListener("click",()=>{
+
+  const title = $("eventTitle").value.trim();
+
+  if(!title){
+    showToast("Please enter an event title.");
+    return;
+  }
+
+  events[selectedDate] ??= [];
+
+  events[selectedDate].push({
+
+    title,
+
+    note:$("eventNote").value.trim()
+
+  });
+
+  save();
+
+  $("eventTitle").value = "";
+
+  $("eventNote").value = "";
+
+  renderCalendar();
+
+  renderDashboard();
+
+  showToast("Priority saved successfully!");
+
+});
+
+
+function deleteEvent(index){
+
+  events[selectedDate].splice(index,1);
+
+  if(events[selectedDate].length===0){
+    delete events[selectedDate];
+  }
+
+  save();
+
+  renderCalendar();
+
+  renderDashboard();
+
+}
+
+
+// ======================================
+// 13. CALENDAR MONTH NAVIGATION
+// ======================================
+
+$("prevMonth").addEventListener("click",()=>{
+
+  calendarMonth.setMonth(
+    calendarMonth.getMonth()-1
+  );
+
+  renderCalendar();
+
+});
+
+
+$("nextMonth").addEventListener("click",()=>{
+
+  calendarMonth.setMonth(
+    calendarMonth.getMonth()+1
+  );
+
+  renderCalendar();
+
+});
+
+
+// ======================================
+// 14. DATE PICKER
+// ======================================
+
+$("routineDate").addEventListener(
+  "change",
+  renderRoutine
+);
+
+
+// ======================================
+// 15. NAVIGATION
+// ======================================
+
+function showView(name){
+
+  document.querySelectorAll(".view").forEach(view=>{
+
+    view.classList.toggle(
+      "active",
+      view.id===name
+    );
+
+  });
+
+
+  document.querySelectorAll(".nav button").forEach(button=>{
+
+    button.classList.toggle(
+      "active",
+      button.dataset.view===name
+    );
+
+  });
+
+
+  $("pageTitle").textContent =
+
+    name==="dashboard"
+      ? "Dashboard"
+
+      : name==="routine"
+        ? "Daily Routine"
+
+        : "Calendar & Priorities";
+
+
+  if(name==="routine"){
+    renderRoutine();
+  }
+
+  if(name==="calendar"){
+    renderCalendar();
+  }
+
+}
+
+
+document.querySelectorAll(".nav button").forEach(button=>{
+
+  button.addEventListener("click",()=>{
+
+    showView(button.dataset.view);
+
+  });
+
+});
+
+
+// ======================================
+// 16. TOAST MESSAGE
+// ======================================
+
+function showToast(message){
+
+  $("toast").textContent = message;
+
+  $("toast").style.display = "block";
+
+  setTimeout(()=>{
+
+    $("toast").style.display = "none";
+
+  },2500);
+
+}
+
+
+// ======================================
+// 17. AUTOMATIC DATE AND TIME REFRESH
+// ======================================
+
+function renderAll(){
+
+  $("todayLabel").textContent =
+    new Date().toLocaleDateString(
+      [],
+      {
+        weekday:"long",
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+      }
+    );
+
+  renderDashboard();
+
+  renderRoutine();
+
+  renderCalendar();
+
+}
+
+
+function checkDateChange(){
+
+  const current = todayISO();
+
+  if(current !== lastDate){
+
+    lastDate = current;
+
+    selectedDate = current;
+
+    $("routineDate").value = current;
+
+    calendarMonth = new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      1
+    );
+
+  }
+
+  // Refresh task statuses and current date.
+  renderAll();
+
+}
+
+
+// ======================================
+// 18. START APPLICATION
+// ======================================
+
+$("routineDate").value = todayISO();
+
+renderAll();
+
+// Refresh every 5 seconds so tasks become missed
+// shortly after their scheduled ending time.
+setInterval(checkDateChange,5000);
+
+</script>
+</body>
+</html>
+
